@@ -73,14 +73,19 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReaderUnicodeNormalizationAndCache()}
 	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReopenActionPreservesUnicodeAndExplicitDisplayName()}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyHeaderComponentNameMatchesPlatformClass()}
+	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testAttachForProjectHandlesDisposedAndFallback()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testFrameTitleBuilderDecorator()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testFrameTitleControllerEnforcesAndRestores()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testServiceNormalizationAndReset()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testActivePopupReplacementAndCleanup()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testAwtFrameAdapterMatchesHeaderTitleWithoutContainerListeners()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testHeaderMouseAdapterTriggersAndTracksDynamicComponents()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testPostFocusDeactivationGuardCancelsHeavyweightPopupOnExternalFocusLoss()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testResolveScreenAnchorClampingAndScaling()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testSetWindowTitleInputFieldCommitAndReset()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testWin32BridgeRacePreseededPrevProcAndFailedRestoreRetention()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testWin32CaptionRightClickUipiAndForegroundActivation()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testWin32SystemMenuBridgeLifecycleAndCommandFiltering()}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#main(String[])}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyDescriptor(PluginMainDescriptor, Path)}
@@ -126,6 +131,7 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testAwtFrameAdapterMatchesHeaderTitleWithoutContainerListeners()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testHeaderMouseAdapterTriggersAndTracksDynamicComponents()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testWin32BridgeRacePreseededPrevProcAndFailedRestoreRetention()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testWin32CaptionRightClickUipiAndForegroundActivation()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#testWin32SystemMenuBridgeLifecycleAndCommandFiltering()}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#main(String[])}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyDescriptor(PluginMainDescriptor, Path)}

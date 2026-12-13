@@ -233,6 +233,7 @@ interface PluginUpdateSourceClient {
 		 * - @used-by {@link df.idea.feature.recent_project_name.UnicodeRecentProjectListActionProvider#lookupCurrentBranch(String, boolean)}
 		 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#bindJna(ClassLoader)}
+		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#tryLookupFunction(Method, Object, String)}
 		 */
 		private static @Nullable Object invoke(@NotNull Method method, @Nullable Object target, Object... args) {
 			try {

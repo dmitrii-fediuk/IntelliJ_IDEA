@@ -112,9 +112,11 @@ interface ProjectRootEntityAdapter {
 		 * - @used-by {@link df.idea.feature.plugin_update_source.IdeUpdateSourceIntegrationTest#verifyPlatformUpdateSourceContract(String)}
 		 * - @used-by {@link df.idea.feature.plugin_update_source.PluginUpdateSourceClient.Reflective#invoke(Method, Object, Object...)}
 		 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
+		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#allowWindowMessage(long, int)}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#appendMenuItem(long, int, String)}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#appendMenuSeparator(long, int)}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#bindJna(ClassLoader)}
+		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#bringWindowToForeground(long)}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#callWindowProc(long, long, int, long, long)}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#deleteMenuItem(long, int)}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#fromPointer(Object)}

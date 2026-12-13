@@ -68,10 +68,14 @@ public final class WindowTitleStartupActivity implements ProjectActivity {
 						service
 					);
 				}
+				// 2026-12-14
+				// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+				// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
 				if (frame.isDisplayable() && ATTACHED_WIN32.add(frame)) {
 					if (Win32SystemMenuBridge.attachIfSupported(
 						frame,
 						() -> SetWindowTitleAction.showRenamePopup(project, frame, null, null),
+						screenPoint -> SetWindowTitleAction.showRenamePopupAtScreenPoint(project, frame, screenPoint),
 						service
 					)) {
 						Disposer.register(service, () -> ATTACHED_WIN32.remove(frame));

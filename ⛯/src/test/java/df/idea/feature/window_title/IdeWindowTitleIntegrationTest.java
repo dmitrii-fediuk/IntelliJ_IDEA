@@ -4,6 +4,7 @@ import com.intellij.openapi.Disposable;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.SystemInfoRt;
 import df.idea.support.Assertions;
+import java.awt.Point;
 import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.net.URL;
@@ -14,6 +15,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 // 2026-12-13
@@ -96,17 +98,24 @@ public final class IdeWindowTitleIntegrationTest {
 					JFrame frame = holder[0];
 					Disposable root = Disposer.newDisposable("real-win32-test");
 					CountDownLatch triggered = new CountDownLatch(1);
+					CountDownLatch captionTriggered = new CountDownLatch(1);
+					AtomicReference<Point> captionPoint = new AtomicReference<>();
 					try {
 						boolean attached = Win32SystemMenuBridge.attach(
 							frame,
 							api,
 							triggered::countDown,
+							pt -> {
+								captionPoint.set(pt);
+								captionTriggered.countDown();
+							},
 							SwingUtilities::invokeLater,
 							root
 						);
 						A.assertTrue("Win32SystemMenuBridge attached to real Windows HWND", attached);
 						long hwnd = api.getWindowHandle(frame);
 						A.assertTrue("resolved non-zero real HWND", 0L != hwnd);
+						A.assertTrue("real ChangeWindowMessageFilterEx succeeds on HWND", api.allowWindowMessage(hwnd, Win32SystemMenuBridge.WM_SYSCOMMAND));
 						Class<?> nativeLibClass = Class.forName("com.sun.jna.NativeLibrary", true, jnaLoader);
 						Class<?> pointerClass = Class.forName("com.sun.jna.Pointer", true, jnaLoader);
 						Object user32 = nativeLibClass.getMethod("getInstance", String.class).invoke(null, "user32");
@@ -127,6 +136,30 @@ public final class IdeWindowTitleIntegrationTest {
 							"real Win32 SendMessageW(WM_SYSCOMMAND, 0x7DF0) triggered rename callback",
 							triggered.await(5, TimeUnit.SECONDS)
 						);
+						long captionLParam = (24L << 16) | 410L;
+						invokePointer.invoke(
+							sendMessageW,
+							(Object) new Object[]{
+								createConstant.invoke(null, hwnd),
+								Win32SystemMenuBridge.WM_NCRBUTTONDOWN,
+								createConstant.invoke(null, (long) Win32SystemMenuBridge.HTCAPTION),
+								createConstant.invoke(null, captionLParam)
+							}
+						);
+						invokePointer.invoke(
+							sendMessageW,
+							(Object) new Object[]{
+								createConstant.invoke(null, hwnd),
+								Win32SystemMenuBridge.WM_NCRBUTTONUP,
+								createConstant.invoke(null, (long) Win32SystemMenuBridge.HTCAPTION),
+								createConstant.invoke(null, captionLParam)
+							}
+						);
+						A.assertTrue(
+							"real Win32 SendMessageW(WM_NCRBUTTONUP, HTCAPTION) triggered caption callback",
+							captionTriggered.await(5, TimeUnit.SECONDS)
+						);
+						A.assertEquals("real Win32 caption right-click delivered exact screen point", new Point(410, 24), captionPoint.get());
 						Disposer.dispose(root);
 					}
 					finally {

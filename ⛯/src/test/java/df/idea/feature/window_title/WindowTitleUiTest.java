@@ -6,7 +6,11 @@ import df.idea.support.Assertions;
 import java.awt.Component;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowFocusListener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -16,6 +20,8 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.JWindow;
+import javax.swing.SwingUtilities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 // 2026-12-13
@@ -26,13 +32,20 @@ public final class WindowTitleUiTest {
 	/**
 	 * - @used-by build.ps1
 	 */
-	public static void main(String[] args) {
-		testHeaderMouseAdapterTriggersAndTracksDynamicComponents();
-		testAwtFrameAdapterMatchesHeaderTitleWithoutContainerListeners();
-		testWin32SystemMenuBridgeLifecycleAndCommandFiltering();
-		testWin32BridgeRacePreseededPrevProcAndFailedRestoreRetention();
-		testSetWindowTitleInputFieldCommitAndReset();
+	public static void main(String[] args) throws Exception {
+		SwingUtilities.invokeAndWait(() -> {
+			testHeaderMouseAdapterTriggersAndTracksDynamicComponents();
+			testAwtFrameAdapterMatchesHeaderTitleWithoutContainerListeners();
+			testWin32SystemMenuBridgeLifecycleAndCommandFiltering();
+			testWin32BridgeRacePreseededPrevProcAndFailedRestoreRetention();
+			testWin32CaptionRightClickUipiAndForegroundActivation();
+			testSetWindowTitleInputFieldCommitAndReset();
+			testResolveScreenAnchorClampingAndScaling();
+			testActivePopupReplacementAndCleanup();
+			testPostFocusDeactivationGuardCancelsHeavyweightPopupOnExternalFocusLoss();
+		});
 		System.out.println("WINDOW_TITLE_UI_TESTS_PASSED=" + A.passedCount() + " assertions");
+		System.exit(0);
 	}
 	/**
 	 * - @used-by {@link WindowTitleUiTest#testAwtFrameAdapterMatchesHeaderTitleWithoutContainerListeners()}
@@ -50,6 +63,34 @@ public final class WindowTitleUiTest {
 			popupTrigger,
 			popupTrigger ? MouseEvent.BUTTON3 : MouseEvent.BUTTON1
 		);
+	}
+	// 2026-12-14
+	// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+	/**
+	 * - @used-by {@link WindowTitleUiTest#main(String[])}
+	 */
+	private static void testActivePopupReplacementAndCleanup() {
+		JFrame frame = new JFrame("popup-lifecycle-test");
+		AtomicInteger firstCancelled = new AtomicInteger();
+		AtomicInteger secondCancelled = new AtomicInteger();
+		try {
+			Runnable first = firstCancelled::incrementAndGet;
+			Runnable second = secondCancelled::incrementAndGet;
+			SetWindowTitleAction.registerActivePopup(frame, first);
+			A.assertEquals("initial registration does not cancel itself", 0, firstCancelled.get());
+			SetWindowTitleAction.registerActivePopup(frame, second);
+			A.assertEquals("re-trigger cancels prior active popup", 1, firstCancelled.get());
+			A.assertEquals("new popup remains active", 0, secondCancelled.get());
+			SetWindowTitleAction.clearActivePopup(frame, first);
+			Runnable third = () -> {};
+			SetWindowTitleAction.registerActivePopup(frame, third);
+			A.assertEquals("stale clear did not drop second popup before third replacement", 1, secondCancelled.get());
+			SetWindowTitleAction.clearActivePopup(frame, third);
+		}
+		finally {
+			frame.dispose();
+		}
 	}
 	/**
 	 * - @used-by {@link WindowTitleUiTest#main(String[])}
@@ -202,6 +243,113 @@ public final class WindowTitleUiTest {
 			Disposer.dispose(service);
 		}
 	}
+	// 2026-12-14
+	// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+	/**
+	 * - @used-by {@link WindowTitleUiTest#main(String[])}
+	 */
+	private static void testPostFocusDeactivationGuardCancelsHeavyweightPopupOnExternalFocusLoss() {
+		JFrame owner = new JFrame("popup-owner");
+		JWindow popupWindow = new JWindow(owner);
+		JTextField field = new JTextField(16);
+		popupWindow.getContentPane().add(field);
+		owner.addNotify();
+		popupWindow.addNotify();
+		AtomicInteger cancelled = new AtomicInteger();
+		try {
+			Runnable cleanup = SetWindowTitleAction.attachPostFocusDeactivationGuard(field, owner, cancelled::incrementAndGet);
+			A.assertEquals("listener attached to heavyweight popup window", 1, popupWindow.getWindowFocusListeners().length);
+			A.assertEquals("owner frame does not hold deactivation listener when heavyweight ancestor exists", 0, owner.getWindowFocusListeners().length);
+			WindowFocusListener wfl = popupWindow.getWindowFocusListeners()[0];
+			wfl.windowLostFocus(new WindowEvent(popupWindow, WindowEvent.WINDOW_LOST_FOCUS, null));
+			A.assertEquals("pre-focus deactivation during taskbar handoff does not cancel popup", 0, cancelled.get());
+			for (FocusListener fl : field.getFocusListeners()) {
+				fl.focusGained(new FocusEvent(field, FocusEvent.FOCUS_GAINED));
+			}
+			wfl.windowLostFocus(new WindowEvent(popupWindow, WindowEvent.WINDOW_LOST_FOCUS, owner));
+			A.assertEquals("focus transfer back to owner window does not cancel via external guard", 0, cancelled.get());
+			wfl.windowLostFocus(new WindowEvent(popupWindow, WindowEvent.WINDOW_LOST_FOCUS, null));
+			A.assertEquals("post-focus external OS deactivation cancels heavyweight popup", 1, cancelled.get());
+			cleanup.run();
+			A.assertEquals("cleanup unregisters listener from heavyweight popup window", 0, popupWindow.getWindowFocusListeners().length);
+			for (WindowFocusListener remaining : popupWindow.getWindowFocusListeners()) {
+				remaining.windowLostFocus(new WindowEvent(popupWindow, WindowEvent.WINDOW_LOST_FOCUS, null));
+			}
+			A.assertEquals("after cleanup deactivation does not re-trigger cancel", 1, cancelled.get());
+		}
+		finally {
+			popupWindow.dispose();
+			owner.dispose();
+		}
+	}
+	// 2026-12-14
+	// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+	/**
+	 * - @used-by {@link WindowTitleUiTest#main(String[])}
+	 */
+	private static void testResolveScreenAnchorClampingAndScaling() {
+		Point unpacked = Win32SystemMenuBridge.unpackScreenPoint((42L << 16) | 640L);
+		A.assertEquals("unpacks positive screen coordinates", new Point(640, 42), unpacked);
+		Point negative = Win32SystemMenuBridge.unpackScreenPoint(((-12L & 0xFFFFL) << 16) | (-300L & 0xFFFFL));
+		A.assertEquals("unpacks signed multi-monitor negative coordinates", new Point(-300, -12), negative);
+		Point scaled = SetWindowTitleAction.scalePhysicalScreenPoint(new Point(1500, 30), 1.5, 1.5);
+		A.assertEquals("scales physical pixels by DPI factor", new Point(1000, 20), scaled);
+		Point secondaryScaled = SetWindowTitleAction.scalePhysicalScreenPoint(new Point(2220, 30), 1920, 0, 1.5, 1.5);
+		A.assertEquals("scales secondary monitor coordinates relative to monitor origin", new Point(2120, 20), secondaryScaled);
+		Point clamped = SetWindowTitleAction.clampToBounds(new Point(2500, -10), 1200, 800);
+		A.assertEquals("clamps anchor coordinates inside root pane bounds", new Point(1199, 0), clamped);
+	}
+	// 2026-12-14
+	// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+	/**
+	 * - @used-by {@link WindowTitleUiTest#main(String[])}
+	 */
+	private static void testWin32CaptionRightClickUipiAndForegroundActivation() {
+		FakeWin32MenuApi api = new FakeWin32MenuApi();
+		JFrame frame = new JFrame("caption-right-click-test");
+		AtomicInteger sysCalls = new AtomicInteger();
+		AtomicInteger captionCalls = new AtomicInteger();
+		AtomicReference<Point> lastCaptionPoint = new AtomicReference<>();
+		Disposable root = Disposer.newDisposable("win32-caption-test");
+		try {
+			boolean attached = Win32SystemMenuBridge.attach(
+				frame,
+				api,
+				sysCalls::incrementAndGet,
+				pt -> {
+					captionCalls.incrementAndGet();
+					lastCaptionPoint.set(pt);
+				},
+				Runnable::run,
+				root
+			);
+			A.assertTrue("caption bridge attaches", attached);
+			A.assertEquals("registers WM_SYSCOMMAND through UIPI filter", List.of(Win32SystemMenuBridge.WM_SYSCOMMAND), api.allowedUipiMessages);
+			long downRes = api.installedHandler.onMessage(api.hwnd, Win32SystemMenuBridge.WM_NCRBUTTONDOWN, Win32SystemMenuBridge.HTCAPTION, (18L << 16) | 520L);
+			A.assertEquals("WM_NCRBUTTONDOWN on HTCAPTION returns 0", 0L, downRes);
+			A.assertEquals("WM_NCRBUTTONDOWN on HTCAPTION not forwarded", 0, api.forwardedMessages.size());
+			A.assertEquals("WM_NCRBUTTONDOWN does not open popup early", 0, captionCalls.get());
+			long upRes = api.installedHandler.onMessage(api.hwnd, Win32SystemMenuBridge.WM_NCRBUTTONUP, Win32SystemMenuBridge.HTCAPTION, (18L << 16) | 520L);
+			A.assertEquals("WM_NCRBUTTONUP on HTCAPTION returns 0", 0L, upRes);
+			A.assertEquals("WM_NCRBUTTONUP on HTCAPTION triggers rename popup once", 1, captionCalls.get());
+			A.assertEquals("WM_NCRBUTTONUP passes unpacked screen point", new Point(520, 18), lastCaptionPoint.get());
+			A.assertEquals("WM_NCRBUTTONUP brings window to foreground", 1, api.foregroundActivations.get());
+			long sysMenuUp = api.installedHandler.onMessage(api.hwnd, Win32SystemMenuBridge.WM_NCRBUTTONUP, 3L, (18L << 16) | 12L);
+			A.assertEquals("WM_NCRBUTTONUP on HTSYSMENU forwards to prevProc", 77L, sysMenuUp);
+			A.assertEquals("WM_NCRBUTTONUP on HTSYSMENU does not trigger rename", 1, captionCalls.get());
+			long sysCmdRes = api.installedHandler.onMessage(api.hwnd, Win32SystemMenuBridge.WM_SYSCOMMAND, Win32SystemMenuBridge.MENU_ITEM_ID, 0L);
+			A.assertEquals("WM_SYSCOMMAND match returns 0", 0L, sysCmdRes);
+			A.assertEquals("WM_SYSCOMMAND match fires callback", 1, sysCalls.get());
+			A.assertEquals("WM_SYSCOMMAND brings window to foreground", 2, api.foregroundActivations.get());
+		}
+		finally {
+			Disposer.dispose(root);
+			frame.dispose();
+		}
+	}
 	/**
 	 * - @used-by {@link WindowTitleUiTest#main(String[])}
 	 */
@@ -272,15 +420,27 @@ public final class WindowTitleUiTest {
 		long prevWndProc = 3003L;
 		long installedWndProc = 4004L;
 		long currentWndProc = 3003L;
+		final List<Integer> allowedUipiMessages = new ArrayList<>();
 		final List<String> menuOps = new ArrayList<>();
 		final List<Integer> deletedMenuIds = new ArrayList<>();
 		final List<Integer> forwardedMessages = new ArrayList<>();
+		final AtomicInteger foregroundActivations = new AtomicInteger();
 		final AtomicBoolean restoredWndProc = new AtomicBoolean();
 		boolean dispatchDuringInstall = false;
 		long duringInstallResult = -1L;
 		boolean restoreSucceeds = true;
 		@Nullable Object installedCallbackRef;
 		@Nullable Win32SystemMenuBridge.WndProcMessageHandler installedHandler;
+		/**
+		 * - @used-by {@link Win32SystemMenuBridge.NativeWin32MenuApi#allowWindowMessage(long, int)}
+		 * @see Win32SystemMenuBridge.NativeWin32MenuApi#allowWindowMessage(long, int)
+		 * @see Win32SystemMenuBridge.NativeWin32MenuApi#appendMenuItem(long, int, String)
+		 */
+		@Override
+		public boolean allowWindowMessage(long windowHandle, int msg) {
+			allowedUipiMessages.add(msg);
+			return true;
+		}
 		/**
 		 * - @used-by {@link Win32SystemMenuBridge.NativeWin32MenuApi#appendMenuItem(long, int, String)}
 		 * @see Win32SystemMenuBridge.NativeWin32MenuApi#appendMenuItem(long, int, String)
@@ -298,6 +458,14 @@ public final class WindowTitleUiTest {
 		public boolean appendMenuSeparator(long menuHandle, int commandId) {
 			menuOps.add("SEP:" + commandId);
 			return true;
+		}
+		/**
+		 * - @used-by {@link Win32SystemMenuBridge.NativeWin32MenuApi#bringWindowToForeground(long)}
+		 * @see Win32SystemMenuBridge.NativeWin32MenuApi#bringWindowToForeground(long)
+		 */
+		@Override
+		public void bringWindowToForeground(long windowHandle) {
+			foregroundActivations.incrementAndGet();
 		}
 		/**
 		 * - @used-by {@link Win32SystemMenuBridge.NativeWin32MenuApi#callWindowProc(long, long, int, long, long)}

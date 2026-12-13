@@ -56,8 +56,11 @@ public final class CustomTitleProjectService implements Disposable {
 	 * - @used-by {@link Disposable#dispose()}
 	 * - @used-by {@link WindowTitleCoreTest#testAttachForProjectHandlesDisposedAndFallback()}
 	 * - @used-by {@link WindowTitleCoreTest#testFrameTitleControllerEnforcesAndRestores()}
+	 * - @used-by {@link WindowTitleUiTest#testActivePopupReplacementAndCleanup()}
 	 * - @used-by {@link WindowTitleUiTest#testAwtFrameAdapterMatchesHeaderTitleWithoutContainerListeners()}
+	 * - @used-by {@link WindowTitleUiTest#testPostFocusDeactivationGuardCancelsHeavyweightPopupOnExternalFocusLoss()}
 	 * - @used-by {@link WindowTitleUiTest#testWin32BridgeRacePreseededPrevProcAndFailedRestoreRetention()}
+	 * - @used-by {@link WindowTitleUiTest#testWin32CaptionRightClickUipiAndForegroundActivation()}
 	 * - @used-by {@link WindowTitleUiTest#testWin32SystemMenuBridgeLifecycleAndCommandFiltering()}
 	 * @see Disposable#dispose()
 	 */

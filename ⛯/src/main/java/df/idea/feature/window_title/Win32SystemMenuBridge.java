@@ -7,6 +7,7 @@ import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.extensions.PluginId;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.SystemInfoRt;
+import java.awt.Point;
 import java.awt.Window;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -18,6 +19,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import org.jetbrains.annotations.NotNull;
@@ -27,13 +29,24 @@ import org.jetbrains.annotations.Nullable;
 // https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
 public final class Win32SystemMenuBridge {
 	static final int GWL_WNDPROC = -4;
+	// 2026-12-14
+	// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+	static final int HTCAPTION = 2;
 	static final int MENU_ITEM_ID = 0x7DF0;
 	static final String MENU_ITEM_LABEL = "Set Window Title...";
 	static final int MENU_SEPARATOR_ID = 0x7DE0;
 	static final int MF_BYCOMMAND = 0x0000;
 	static final int MF_SEPARATOR = 0x0800;
 	static final int MF_STRING = 0x0000;
+	// 2026-12-14
+	// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+	static final int MSGFLT_ALLOW = 1;
+	static final int SW_RESTORE = 9;
 	static final int WM_NCDESTROY = 0x0082;
+	static final int WM_NCRBUTTONDOWN = 0x00A4;
+	static final int WM_NCRBUTTONUP = 0x00A5;
 	static final int WM_SYSCOMMAND = 0x0112;
 	private static final int ALT_CALLING_CONVENTION = 1;
 	private static final String JNA_PLUGIN_ID = "com.intellij.modules.jna";
@@ -47,8 +60,6 @@ public final class Win32SystemMenuBridge {
 	 */
 	private Win32SystemMenuBridge() {}
 	/**
-	 * - @used-by {@link IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
-	 * - @used-by {@link Win32SystemMenuBridge#attachIfSupported(JFrame, Runnable, Disposable)}
 	 * - @used-by {@link WindowTitleUiTest#testWin32BridgeRacePreseededPrevProcAndFailedRestoreRetention()}
 	 * - @used-by {@link WindowTitleUiTest#testWin32SystemMenuBridgeLifecycleAndCommandFiltering()}
 	 */
@@ -59,9 +70,29 @@ public final class Win32SystemMenuBridge {
 		@NotNull Executor uiExecutor,
 		@NotNull Disposable parentDisposable
 	) {
+		return attach(frame, api, onRenameRequested, null, uiExecutor, parentDisposable);
+	}
+	// 2026-12-14
+	// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+	/**
+	 * - @used-by {@link IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
+	 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+	 * - @used-by {@link Win32SystemMenuBridge#attachIfSupported(JFrame, Runnable, Consumer, Disposable)}
+	 * - @used-by {@link WindowTitleUiTest#testWin32CaptionRightClickUipiAndForegroundActivation()}
+	 */
+	static boolean attach(
+		@NotNull JFrame frame,
+		@NotNull NativeWin32MenuApi api,
+		@NotNull Runnable onRenameRequested,
+		@Nullable Consumer<Point> onCaptionRightClick,
+		@NotNull Executor uiExecutor,
+		@NotNull Disposable parentDisposable
+	) {
 		boolean r = false;
 		long hwnd = api.getWindowHandle(frame);
 		if (0L != hwnd) {
+			api.allowWindowMessage(hwnd, WM_SYSCOMMAND);
 			long hmenu = api.getSystemMenu(hwnd);
 			if (0L != hmenu) {
 				boolean sepAdded = api.appendMenuSeparator(hmenu, MENU_SEPARATOR_ID);
@@ -79,7 +110,17 @@ public final class Win32SystemMenuBridge {
 					WndProcMessageHandler handler = (windowHandle, msg, wParam, lParam) -> {
 						long msgResult;
 						if (active.get() && WM_SYSCOMMAND == msg && MENU_ITEM_ID == (int) (wParam & SYSCOMMAND_MASK)) {
+							api.bringWindowToForeground(windowHandle);
 							uiExecutor.execute(onRenameRequested);
+							msgResult = 0L;
+						}
+						else if (active.get() && null != onCaptionRightClick && WM_NCRBUTTONDOWN == msg && HTCAPTION == (int) wParam) {
+							msgResult = 0L;
+						}
+						else if (active.get() && null != onCaptionRightClick && WM_NCRBUTTONUP == msg && HTCAPTION == (int) wParam) {
+							Point screenPoint = unpackScreenPoint(lParam);
+							api.bringWindowToForeground(windowHandle);
+							uiExecutor.execute(() -> onCaptionRightClick.accept(screenPoint));
 							msgResult = 0L;
 						}
 						else {
@@ -111,6 +152,9 @@ public final class Win32SystemMenuBridge {
 						}
 						else {
 							RETAINED_CALLBACKS.add(installed.callbackRef);
+							if (destroyed.get()) {
+								RETAINED_CALLBACKS.remove(installed.callbackRef);
+							}
 						}
 						Disposer.register(parentDisposable, () -> {
 							if (active.compareAndSet(true, false)) {
@@ -142,6 +186,7 @@ public final class Win32SystemMenuBridge {
 	public static boolean attachIfSupported(
 		@NotNull JFrame frame,
 		@NotNull Runnable onRenameRequested,
+		@Nullable Consumer<Point> onCaptionRightClick,
 		@NotNull Disposable parentDisposable
 	) {
 		boolean r = false;
@@ -151,7 +196,7 @@ public final class Win32SystemMenuBridge {
 				if (null != jnaLoader) {
 					NativeWin32MenuApi api = ReflectiveJnaApi.bindJna(jnaLoader);
 					if (null != api) {
-						r = attach(frame, api, onRenameRequested, SwingUtilities::invokeLater, parentDisposable);
+						r = attach(frame, api, onRenameRequested, onCaptionRightClick, SwingUtilities::invokeLater, parentDisposable);
 					}
 				}
 			}
@@ -184,7 +229,7 @@ public final class Win32SystemMenuBridge {
 		return null != callbackRef && RETAINED_CALLBACKS.contains(callbackRef);
 	}
 	/**
-	 * - @used-by {@link Win32SystemMenuBridge#attachIfSupported(JFrame, Runnable, Disposable)}
+	 * - @used-by {@link Win32SystemMenuBridge#attachIfSupported(JFrame, Runnable, Consumer, Disposable)}
 	 * - @uses com.intellij.ide.plugins.PluginManagerCore
 	 */
 	private static @Nullable ClassLoader resolveJnaClassLoader() {
@@ -221,6 +266,18 @@ public final class Win32SystemMenuBridge {
 		}
 		return r;
 	}
+	// 2026-12-14
+	// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+	/**
+	 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
+	 * - @used-by {@link WindowTitleUiTest#testResolveScreenAnchorClampingAndScaling()}
+	 */
+	static @NotNull Point unpackScreenPoint(long lParam) {
+		int x = (short) (lParam & 0xFFFFL);
+		int y = (short) ((lParam >>> 16) & 0xFFFFL);
+		return new Point(x, y);
+	}
 	static final class InstalledWndProc {
 		final Object callbackRef;
 		final long installedProc;
@@ -235,57 +292,78 @@ public final class Win32SystemMenuBridge {
 		}
 	}
 	interface NativeWin32MenuApi {
+		// 2026-12-14
+		// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
 		/**
-		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+		 * - @used-by {@link IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#allowWindowMessage(long, int)}
+		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#allowWindowMessage(long, int)}
+		 */
+		default boolean allowWindowMessage(long windowHandle, int msg) {
+			return false;
+		}
+		/**
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#appendMenuItem(long, int, String)}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#appendMenuItem(long, int, String)}
 		 */
 		boolean appendMenuItem(long menuHandle, int commandId, @NotNull String label);
 		/**
-		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#appendMenuSeparator(long, int)}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#appendMenuSeparator(long, int)}
 		 */
 		boolean appendMenuSeparator(long menuHandle, int commandId);
+		// 2026-12-14
+		// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
 		/**
-		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#bringWindowToForeground(long)}
+		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#bringWindowToForeground(long)}
+		 */
+		default void bringWindowToForeground(long windowHandle) {}
+		/**
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#callWindowProc(long, long, int, long, long)}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#callWindowProc(long, long, int, long, long)}
 		 */
 		long callWindowProc(long prevProc, long windowHandle, int msg, long wParam, long lParam);
 		/**
-		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#deleteMenuItem(long, int)}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#deleteMenuItem(long, int)}
 		 */
 		void deleteMenuItem(long menuHandle, int commandId);
 		/**
-		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#getCurrentWindowProc(long)}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#getCurrentWindowProc(long)}
 		 */
 		long getCurrentWindowProc(long windowHandle);
 		/**
-		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#getSystemMenu(long)}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#getSystemMenu(long)}
 		 */
 		long getSystemMenu(long windowHandle);
 		/**
 		 * - @used-by {@link IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
-		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#getWindowHandle(JFrame)}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#getWindowHandle(JFrame)}
 		 */
 		long getWindowHandle(@NotNull JFrame frame);
 		/**
-		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#installWindowProc(long, WndProcMessageHandler)}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#installWindowProc(long, WndProcMessageHandler)}
 		 */
 		@Nullable InstalledWndProc installWindowProc(long windowHandle, @NotNull WndProcMessageHandler handler);
 		/**
-		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Executor, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge#attach(JFrame, NativeWin32MenuApi, Runnable, Consumer, Executor, Disposable)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#restoreWindowProc(long, long)}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#restoreWindowProc(long, long)}
 		 */
@@ -295,6 +373,10 @@ public final class Win32SystemMenuBridge {
 		private final Object appendMenuW;
 		private final Class<?> callbackProxyClass;
 		private final Object callWindowProcW;
+		// 2026-12-14
+		// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+		private final @Nullable Object changeWindowMessageFilterEx;
 		private final Method createConstant;
 		private final Object deleteMenu;
 		private final Method getFunctionPointer;
@@ -303,10 +385,13 @@ public final class Win32SystemMenuBridge {
 		private final Method getWindowPointer;
 		private final Method invokeInt;
 		private final Method invokePointer;
+		private final @Nullable Object isIconic;
 		private final ClassLoader jnaLoader;
 		private final Method nativeValue;
 		private final Class<?> pointerClass;
+		private final @Nullable Object setForegroundWindow;
 		private final Object setWindowLongPtrW;
+		private final @Nullable Object showWindow;
 		private final Class<?> stdCallClass;
 		private final Class<?> wStringClass;
 		/**
@@ -329,7 +414,11 @@ public final class Win32SystemMenuBridge {
 			@NotNull Object deleteMenu,
 			@NotNull Object getWindowLongPtrW,
 			@NotNull Object setWindowLongPtrW,
-			@NotNull Object callWindowProcW
+			@NotNull Object callWindowProcW,
+			@Nullable Object changeWindowMessageFilterEx,
+			@Nullable Object isIconic,
+			@Nullable Object showWindow,
+			@Nullable Object setForegroundWindow
 		) {
 			this.jnaLoader = jnaLoader;
 			this.pointerClass = pointerClass;
@@ -348,10 +437,14 @@ public final class Win32SystemMenuBridge {
 			this.getWindowLongPtrW = getWindowLongPtrW;
 			this.setWindowLongPtrW = setWindowLongPtrW;
 			this.callWindowProcW = callWindowProcW;
+			this.changeWindowMessageFilterEx = changeWindowMessageFilterEx;
+			this.isIconic = isIconic;
+			this.showWindow = showWindow;
+			this.setForegroundWindow = setForegroundWindow;
 		}
 		/**
 		 * - @used-by {@link IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
-		 * - @used-by {@link Win32SystemMenuBridge#attachIfSupported(JFrame, Runnable, Disposable)}
+		 * - @used-by {@link Win32SystemMenuBridge#attachIfSupported(JFrame, Runnable, Consumer, Disposable)}
 		 * - @uses com.intellij.jna.JnaLoader
 		 * - @uses com.sun.jna.Native
 		 */
@@ -390,7 +483,11 @@ public final class Win32SystemMenuBridge {
 					getFn.invoke(user32, "DeleteMenu", ALT_CALLING_CONVENTION),
 					getFn.invoke(user32, getLongName, ALT_CALLING_CONVENTION),
 					getFn.invoke(user32, setLongName, ALT_CALLING_CONVENTION),
-					getFn.invoke(user32, "CallWindowProcW", ALT_CALLING_CONVENTION)
+					getFn.invoke(user32, "CallWindowProcW", ALT_CALLING_CONVENTION),
+					tryLookupFunction(getFn, user32, "ChangeWindowMessageFilterEx"),
+					tryLookupFunction(getFn, user32, "IsIconic"),
+					tryLookupFunction(getFn, user32, "ShowWindow"),
+					tryLookupFunction(getFn, user32, "SetForegroundWindow")
 				);
 			}
 			catch (LinkageError | ReflectiveOperationException | RuntimeException e) {
@@ -410,6 +507,50 @@ public final class Win32SystemMenuBridge {
 			catch (LinkageError | ReflectiveOperationException ignored) {
 				LOG.debug("JnaLoader helper unavailable; falling back to direct JNA load");
 			}
+		}
+		// 2026-12-14
+		// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+		/**
+		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#bindJna(ClassLoader)}
+		 */
+		private static @Nullable Object tryLookupFunction(
+			@NotNull Method getFn,
+			@NotNull Object user32,
+			@NotNull String name
+		) {
+			Object r = null;
+			try {
+				r = getFn.invoke(user32, name, ALT_CALLING_CONVENTION);
+			}
+			catch (ReflectiveOperationException | RuntimeException ignored) {
+				LOG.debug("Optional user32 function unavailable: " + name);
+			}
+			return r;
+		}
+		// 2026-12-14
+		// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+		/**
+		 * - @used-by {@link Win32SystemMenuBridge.NativeWin32MenuApi#allowWindowMessage(long, int)}
+		 * @see Win32SystemMenuBridge.NativeWin32MenuApi#allowWindowMessage(long, int)
+		 */
+		@Override
+		public boolean allowWindowMessage(long windowHandle, int msg) {
+			boolean r = false;
+			if (null != changeWindowMessageFilterEx) {
+				try {
+					int res = (Integer) invokeInt.invoke(
+						changeWindowMessageFilterEx,
+						(Object) new Object[]{toPointer(windowHandle), msg, MSGFLT_ALLOW, null}
+					);
+					r = 0 != res;
+				}
+				catch (ReflectiveOperationException e) {
+					LOG.debug("ChangeWindowMessageFilterEx failed", e);
+				}
+			}
+			return r;
 		}
 		/**
 		 * - @used-by {@link Win32SystemMenuBridge.NativeWin32MenuApi#appendMenuItem(long, int, String)}
@@ -449,6 +590,31 @@ public final class Win32SystemMenuBridge {
 				LOG.debug("AppendMenuW separator failed", e);
 			}
 			return r;
+		}
+		// 2026-12-14
+		// "Handle Win32 caption right-clicks and elevated taskbar activation in window_title":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/13
+		/**
+		 * - @used-by {@link Win32SystemMenuBridge.NativeWin32MenuApi#bringWindowToForeground(long)}
+		 * @see Win32SystemMenuBridge.NativeWin32MenuApi#bringWindowToForeground(long)
+		 */
+		@Override
+		public void bringWindowToForeground(long windowHandle) {
+			try {
+				Object hwndPtr = toPointer(windowHandle);
+				if (null != isIconic && null != showWindow) {
+					int iconic = (Integer) invokeInt.invoke(isIconic, (Object) new Object[]{hwndPtr});
+					if (0 != iconic) {
+						invokeInt.invoke(showWindow, (Object) new Object[]{hwndPtr, SW_RESTORE});
+					}
+				}
+				if (null != setForegroundWindow) {
+					invokeInt.invoke(setForegroundWindow, (Object) new Object[]{hwndPtr});
+				}
+			}
+			catch (ReflectiveOperationException e) {
+				LOG.debug("Win32 foreground activation failed", e);
+			}
 		}
 		/**
 		 * - @used-by {@link Win32SystemMenuBridge.NativeWin32MenuApi#callWindowProc(long, long, int, long, long)}
@@ -641,8 +807,10 @@ public final class Win32SystemMenuBridge {
 			return r;
 		}
 		/**
+		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#allowWindowMessage(long, int)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#appendMenuItem(long, int, String)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#appendMenuSeparator(long, int)}
+		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#bringWindowToForeground(long)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#callWindowProc(long, long, int, long, long)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#deleteMenuItem(long, int)}
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#getCurrentWindowProc(long)}
@@ -658,6 +826,7 @@ public final class Win32SystemMenuBridge {
 		/**
 		 * - @used-by {@link Win32SystemMenuBridge.ReflectiveJnaApi#installWindowProc(long, WndProcMessageHandler)}
 		 * - @used-by {@link WindowTitleUiTest#testWin32BridgeRacePreseededPrevProcAndFailedRestoreRetention()}
+		 * - @used-by {@link WindowTitleUiTest#testWin32CaptionRightClickUipiAndForegroundActivation()}
 		 * - @used-by {@link WindowTitleUiTest#testWin32SystemMenuBridgeLifecycleAndCommandFiltering()}
 		 * - @used-by {@link WindowTitleUiTest.FakeWin32MenuApi#installWindowProc(long, WndProcMessageHandler)}
 		 */
