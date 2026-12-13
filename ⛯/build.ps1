@@ -316,7 +316,11 @@ try {
 			'df.idea.feature.project_path_macro.MacroPropertiesLocatorTest',
 			'df.idea.feature.project_path_macro.MacroPropertiesParserTest',
 			'df.idea.feature.project_path_macro.MacroPathResolverTest',
-			'df.idea.feature.project_path_macro.IdePathMacroIntegrationTest'
+			'df.idea.feature.project_path_macro.IdePathMacroIntegrationTest',
+			# 2026-12-13
+			# "Add custom window title service and frame title-lock enforcement":
+			# https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
+			'df.idea.feature.window_title.WindowTitleCoreTest'
 		)
 		foreach ($testClass in $featureTests) {
 			& $java '-Dfile.encoding=UTF-8' '-Dstdout.encoding=UTF-8' -cp $runCp $testClass

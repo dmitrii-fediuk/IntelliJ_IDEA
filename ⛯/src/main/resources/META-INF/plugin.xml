@@ -53,6 +53,15 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/4
 -->
 	<extensions defaultExtensionNs="com.intellij">
 <!--
+2026-12-13
+"Add custom window title service and frame title-lock enforcement":
+https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
+-->
+		<applicationService
+			overrides="true"
+			serviceImplementation="df.idea.feature.window_title.CustomFrameTitleBuilder"
+			serviceInterface="com.intellij.openapi.wm.impl.FrameTitleBuilder"/>
+<!--
 2026-11-22
 "Suppress Markdown code fence background renderer in IntelliJ IDEA 2026.3+":
 https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/3
@@ -68,6 +77,13 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/2
 			implementation="df.idea.feature.nested_project_root.NestedProjectRootCleanupActivity"/>
 		<projectPathMacroContributor
 			implementation="df.idea.feature.project_path_macro.ProjectPropertiesPathMacroContributor"/>
+<!--
+2026-12-13
+"Add custom window title service and frame title-lock enforcement":
+https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
+-->
+		<projectService
+			serviceImplementation="df.idea.feature.window_title.CustomTitleProjectService"/>
 		<updateSettingsProvider
 			implementation="df.idea.feature.plugin_update_source.LocalPluginUpdateSettingsProvider"/>
 		<virtualFileQualifiedNameProvider

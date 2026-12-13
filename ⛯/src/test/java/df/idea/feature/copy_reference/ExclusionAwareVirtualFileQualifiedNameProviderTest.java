@@ -348,6 +348,10 @@ public final class ExclusionAwareVirtualFileQualifiedNameProviderTest {
 		 * - @used-by {@link df.idea.feature.plugin_update_source.PluginUpdateSourceClient.Reflective#matchesCustomRepository(PluginId, String)}
 		 * - @used-by {@link df.idea.feature.plugin_update_source.PluginUpdateSourceClient.Reflective#tryBind(ClassLoader, String, Function)}
 		 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolver#resolveForProject(String)}
+		 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#fakeProject(String)}
+		 * - @used-by {@link df.idea.feature.window_title.WindowTitleFrameController#applyTitleSafely(String)}
+		 * - @used-by {@link df.idea.feature.window_title.WindowTitleFrameController#onCustomTitleChanged()}
+		 * - @used-by {@link df.idea.feature.window_title.WindowTitleFrameController#onFrameTitlePropertyChanged()}
 		 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#main(String[])}
 		 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyDescriptor(PluginMainDescriptor, Path)}
 		 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyViaIdeaProperties()}

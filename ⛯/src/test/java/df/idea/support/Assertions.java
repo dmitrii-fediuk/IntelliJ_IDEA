@@ -66,6 +66,10 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesParserTest#testUtf8AndNonBmpParsing()}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesParserTest#testUtf8BomAndCommentsAndWhitespace()}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesParserTest#testWindowsBackslashesNotCorrupted()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testAttachForProjectHandlesDisposedAndFallback()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testFrameTitleBuilderDecorator()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testFrameTitleControllerEnforcesAndRestores()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testServiceNormalizationAndReset()}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#main(String[])}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyDescriptor(PluginMainDescriptor, Path)}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyViaIdeaProperties()}
@@ -100,6 +104,7 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.project_path_macro.IdePathMacroIntegrationTest#testNestedImlAndProjectXmlRoundTrip()}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolverTest#testCacheHitInvalidationAndEviction()}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolverTest#testCycleAndUndefinedReferenceHandling()}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testServiceNormalizationAndReset()}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#main(String[])}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyDescriptor(PluginMainDescriptor, Path)}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyViaIdeaProperties()}
@@ -125,6 +130,7 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolverTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesLocatorTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesParserTest#main(String[])}
+	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#main(String[])}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#main(String[])}
 	 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyViaIdeaProperties()}
 	 */

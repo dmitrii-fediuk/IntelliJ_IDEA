@@ -15,6 +15,7 @@ import com.intellij.ide.plugins.RepositoryHelper;
 import com.intellij.ide.plugins.newui.PluginNodeModelBuilderFactory;
 import com.intellij.ide.plugins.newui.PluginUiModel;
 import com.intellij.openapi.application.PathManager;
+import com.intellij.openapi.components.ServiceDescriptor;
 import com.intellij.openapi.components.impl.ProjectWidePathMacroContributor;
 // 2026-11-22
 // "Suppress Markdown code fence background renderer in IntelliJ IDEA 2026.3+":
@@ -29,6 +30,10 @@ import com.intellij.openapi.project.ProjectCloseListener;
 import com.intellij.openapi.startup.ProjectActivity;
 import com.intellij.openapi.updateSettings.impl.UpdateSettingsProvider;
 import com.intellij.openapi.util.BuildNumber;
+// 2026-12-13
+// "Add custom window title service and frame title-lock enforcement":
+// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
+import com.intellij.openapi.wm.impl.FrameTitleBuilder;
 import com.intellij.util.lang.ZipEntryResolverPool;
 import com.intellij.util.messages.ListenerDescriptor;
 // 2026-11-22
@@ -80,6 +85,11 @@ public final class PluginDescriptorVerificationTest {
 	private static final String PLUGIN_UPDATE_SOURCE_REGISTRAR_IMPL = "df.idea.feature.plugin_update_source.LocalUpdateSourceRegistrar";
 	private static final String PROJECT_PATH_MACRO_IMPL = "df.idea.feature.project_path_macro.ProjectPropertiesPathMacroContributor";
 	private static final String PROJECT_PATH_MACRO_CACHE_INVALIDATOR_IMPL = "df.idea.feature.project_path_macro.ProjectPathMacroCacheInvalidator";
+	// 2026-12-13
+	// "Add custom window title service and frame title-lock enforcement":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
+	private static final String WINDOW_TITLE_BUILDER_IMPL = "df.idea.feature.window_title.CustomFrameTitleBuilder";
+	private static final String WINDOW_TITLE_SERVICE_IMPL = "df.idea.feature.window_title.CustomTitleProjectService";
 	private static final Assertions A = new Assertions();
 	/**
 	 * - @used-by build.ps1
@@ -198,6 +208,25 @@ public final class PluginDescriptorVerificationTest {
 		}
 		A.assertTrue("registers ProjectPathMacroCacheInvalidator on ProjectCloseListener", foundInvalidator);
 		A.assertTrue("registers LocalUpdateSourceRegistrar on AppLifecycleListener", foundUpdateRegistrar);
+		// 2026-12-13
+		// "Add custom window title service and frame title-lock enforcement":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
+		boolean foundTitleBuilderOverride = false;
+		for (ServiceDescriptor sd : descriptor.getAppContainerDescriptor().services) {
+			if (FrameTitleBuilder.class.getName().equals(sd.serviceInterface)
+				&& WINDOW_TITLE_BUILDER_IMPL.equals(sd.serviceImplementation)
+				&& sd.overrides) {
+				foundTitleBuilderOverride = true;
+			}
+		}
+		A.assertTrue("registers CustomFrameTitleBuilder overriding FrameTitleBuilder", foundTitleBuilderOverride);
+		boolean foundTitleService = false;
+		for (ServiceDescriptor sd : descriptor.getProjectContainerDescriptor().services) {
+			if (WINDOW_TITLE_SERVICE_IMPL.equals(sd.serviceImplementation)) {
+				foundTitleService = true;
+			}
+		}
+		A.assertTrue("registers CustomTitleProjectService as projectService", foundTitleService);
 		try (URLClassLoader loader = new URLClassLoader(new URL[]{jarPath.toUri().toURL()}, PluginDescriptorVerificationTest.class.getClassLoader())) {
 			Object copyRefInstance = Class.forName(copyRefExt.implementation, true, loader).getDeclaredConstructor().newInstance();
 			A.assertTrue("loaded class implements VirtualFileQualifiedNameProvider", copyRefInstance instanceof VirtualFileQualifiedNameProvider);
@@ -222,6 +251,13 @@ public final class PluginDescriptorVerificationTest {
 			A.assertTrue("loaded class implements ProjectCloseListener", listenerInstance instanceof ProjectCloseListener);
 			Object registrarInstance = Class.forName(PLUGIN_UPDATE_SOURCE_REGISTRAR_IMPL, true, loader).getDeclaredConstructor().newInstance();
 			A.assertTrue("loaded class implements AppLifecycleListener", registrarInstance instanceof AppLifecycleListener);
+			// 2026-12-13
+			// "Add custom window title service and frame title-lock enforcement":
+			// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
+			Object titleBuilderInstance = Class.forName(WINDOW_TITLE_BUILDER_IMPL, true, loader).getDeclaredConstructor().newInstance();
+			A.assertTrue("loaded class extends FrameTitleBuilder", titleBuilderInstance instanceof FrameTitleBuilder);
+			Object titleServiceInstance = Class.forName(WINDOW_TITLE_SERVICE_IMPL, true, loader).getDeclaredConstructor().newInstance();
+			A.assertTrue("loaded class instantiates CustomTitleProjectService", null != titleServiceInstance);
 		}
 	}
 	/**
