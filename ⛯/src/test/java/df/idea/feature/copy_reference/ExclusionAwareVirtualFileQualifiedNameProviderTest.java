@@ -348,6 +348,9 @@ public final class ExclusionAwareVirtualFileQualifiedNameProviderTest {
 		 * - @used-by {@link df.idea.feature.plugin_update_source.PluginUpdateSourceClient.Reflective#matchesCustomRepository(PluginId, String)}
 		 * - @used-by {@link df.idea.feature.plugin_update_source.PluginUpdateSourceClient.Reflective#tryBind(ClassLoader, String, Function)}
 		 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolver#resolveForProject(String)}
+		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#installWindowProc(long, WndProcMessageHandler)}
+		 * - @used-by {@link df.idea.feature.window_title.WindowHeaderTitleMouseAdapter#installSubtree(Component, boolean)}
+		 * - @used-by {@link df.idea.feature.window_title.WindowHeaderTitleMouseAdapter#isInsideFrameHeaderTitle(Component, JFrame)}
 		 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#fakeProject(String)}
 		 * - @used-by {@link df.idea.feature.window_title.WindowTitleFrameController#applyTitleSafely(String)}
 		 * - @used-by {@link df.idea.feature.window_title.WindowTitleFrameController#onCustomTitleChanged()}
@@ -698,6 +701,7 @@ public final class ExclusionAwareVirtualFileQualifiedNameProviderTest {
 		 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolverTest#testLayeredOuterAndInnerInheritanceOverrideAndUnset()}
 		 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolverTest#testRelativeAndAbsoluteResolutionWithUnicode()}
 		 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesLocator#findCandidateFiles(String)}
+		 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
 		 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyViaIdeaProperties()}
 		 */
 		@Nullable String resolve(VirtualFile vf) {

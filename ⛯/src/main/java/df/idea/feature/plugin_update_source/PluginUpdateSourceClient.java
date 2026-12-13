@@ -230,6 +230,8 @@ interface PluginUpdateSourceClient {
 		 * - @used-by {@link PluginUpdateSourceClient.Reflective#getCurrentSourceHost(PluginId)}
 		 * - @used-by {@link PluginUpdateSourceClient.Reflective#matchesCustomRepository(PluginId, String)}
 		 * - @used-by {@link PluginUpdateSourceClient.Reflective#setCustomRepositorySource(PluginId, String)}
+		 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
+		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#bindJna(ClassLoader)}
 		 */
 		private static @Nullable Object invoke(@NotNull Method method, @Nullable Object target, Object... args) {
 			try {

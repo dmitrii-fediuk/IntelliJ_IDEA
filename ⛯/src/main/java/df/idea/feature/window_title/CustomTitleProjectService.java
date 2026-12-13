@@ -18,7 +18,9 @@ public final class CustomTitleProjectService implements Disposable {
 	private final CopyOnWriteArrayList<Runnable> listeners = new CopyOnWriteArrayList<>();
 	/**
 	 * - @used-by {@link CustomFrameTitleBuilder#lookupCustomTitle(Project)}
+	 * - @used-by {@link SetWindowTitleAction#showRenamePopupOnEdt(Project, JFrame, Component, Point)}
 	 * - @used-by {@link WindowTitleFrameController#restoreProjectDefaultTitle(Project, JFrame)}
+	 * - @used-by {@link WindowTitleStartupActivity#ensureAttached(Project, JFrame)}
 	 * - @used-by {@link df.idea.feature.copy_reference.ExclusionAwareVirtualFileQualifiedNameProvider#getQualifiedName(Project, VirtualFile)}
 	 * - @used-by {@link df.idea.feature.nested_project_root.NestedProjectRootCleanupActivity#execute(Project, Continuation)}
 	 */
@@ -54,6 +56,9 @@ public final class CustomTitleProjectService implements Disposable {
 	 * - @used-by {@link Disposable#dispose()}
 	 * - @used-by {@link WindowTitleCoreTest#testAttachForProjectHandlesDisposedAndFallback()}
 	 * - @used-by {@link WindowTitleCoreTest#testFrameTitleControllerEnforcesAndRestores()}
+	 * - @used-by {@link WindowTitleUiTest#testAwtFrameAdapterMatchesHeaderTitleWithoutContainerListeners()}
+	 * - @used-by {@link WindowTitleUiTest#testWin32BridgeRacePreseededPrevProcAndFailedRestoreRetention()}
+	 * - @used-by {@link WindowTitleUiTest#testWin32SystemMenuBridgeLifecycleAndCommandFiltering()}
 	 * @see Disposable#dispose()
 	 */
 	@Override
@@ -62,11 +67,13 @@ public final class CustomTitleProjectService implements Disposable {
 	}
 	/**
 	 * - @used-by {@link CustomFrameTitleBuilder#lookupCustomTitle(Project)}
+	 * - @used-by {@link SetWindowTitleAction#showRenamePopupOnEdt(Project, JFrame, Component, Point)}
 	 * - @used-by {@link WindowTitleCoreTest#testFrameTitleBuilderDecorator()}
 	 * - @used-by {@link WindowTitleCoreTest#testServiceNormalizationAndReset()}
 	 * - @used-by {@link WindowTitleFrameController#attach(JFrame, CustomTitleProjectService, Runnable, Disposable)}
 	 * - @used-by {@link WindowTitleFrameController#onCustomTitleChanged()}
 	 * - @used-by {@link WindowTitleFrameController#onFrameTitlePropertyChanged()}
+	 * - @used-by {@link WindowTitleUiTest#testSetWindowTitleInputFieldCommitAndReset()}
 	 */
 	public @Nullable String getCustomTitle() {
 		return customTitle.get();
@@ -78,10 +85,12 @@ public final class CustomTitleProjectService implements Disposable {
 		return null != customTitle.get();
 	}
 	/**
+	 * - @used-by {@link SetWindowTitleAction#showRenamePopupOnEdt(Project, JFrame, Component, Point)}
 	 * - @used-by {@link WindowTitleCoreTest#testAttachForProjectHandlesDisposedAndFallback()}
 	 * - @used-by {@link WindowTitleCoreTest#testFrameTitleBuilderDecorator()}
 	 * - @used-by {@link WindowTitleCoreTest#testFrameTitleControllerEnforcesAndRestores()}
 	 * - @used-by {@link WindowTitleCoreTest#testServiceNormalizationAndReset()}
+	 * - @used-by {@link WindowTitleUiTest#testSetWindowTitleInputFieldCommitAndReset()}
 	 */
 	public void setCustomTitle(@Nullable String rawTitle) {
 		String normalized = normalizeTitle(rawTitle);

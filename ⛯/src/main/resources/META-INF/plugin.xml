@@ -19,6 +19,9 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/3
 2026-11-22
 "Standardize df.idea feature package names with snake_case word separators":
 https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/4
+2026-12-13
+"Add interactive window title triggers and rename popup action":
+https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
 -->
 	<description><![CDATA[
 		Personal IntelliJ IDEA plugin suite by Dmitrii Fediuk.
@@ -42,10 +45,20 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/4
 				<code>.properties</code> files discovered upward along ancestor <code>.idea</code>
 				directories, supporting relative paths, layered overrides, and cross-variable
 				references without global IDE Path Variables.</li>
+			<li><b>Window Title</b>: lets you assign or reset a custom per-window title in compact UI
+				via header right-click, the Windows system menu (<code>Shift+Right-Click</code> or
+				<code>Alt+Space</code>), or <code>Set Window Title...</code> while suppressing active file
+				names and the <code>- Administrator</code> suffix across tab switches.</li>
 		</ul>
 	]]></description>
 	<idea-version since-build="262"/>
 	<depends>com.intellij.modules.lang</depends>
+<!--
+2026-12-13
+"Add interactive window title triggers and rename popup action":
+https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
+-->
+	<depends config-file="df-idea-jna.xml" optional="true">com.intellij.modules.jna</depends>
 <!--
 2026-11-22
 "Standardize df.idea feature package names with snake_case word separators":
@@ -75,6 +88,13 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/2
 -->
 		<postStartupActivity
 			implementation="df.idea.feature.nested_project_root.NestedProjectRootCleanupActivity"/>
+<!--
+2026-12-13
+"Add interactive window title triggers and rename popup action":
+https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
+-->
+		<postStartupActivity
+			implementation="df.idea.feature.window_title.WindowTitleStartupActivity"/>
 		<projectPathMacroContributor
 			implementation="df.idea.feature.project_path_macro.ProjectPropertiesPathMacroContributor"/>
 <!--
@@ -104,4 +124,16 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/4
 			class="df.idea.feature.project_path_macro.ProjectPathMacroCacheInvalidator"
 			topic="com.intellij.openapi.project.ProjectCloseListener"/>
 	</applicationListeners>
+<!--
+2026-12-13
+"Add interactive window title triggers and rename popup action":
+https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
+-->
+	<actions>
+		<action
+			class="df.idea.feature.window_title.SetWindowTitleAction"
+			description="Set or reset a custom title for the current IntelliJ IDEA window"
+			id="df.idea.SetWindowTitle"
+			text="Set Window Title..."/>
+	</actions>
 </idea-plugin>

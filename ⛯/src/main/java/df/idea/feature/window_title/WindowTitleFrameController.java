@@ -61,6 +61,7 @@ public final class WindowTitleFrameController {
 	}
 	/**
 	 * - @used-by {@link WindowTitleCoreTest#testAttachForProjectHandlesDisposedAndFallback()}
+	 * - @used-by {@link WindowTitleStartupActivity#ensureAttached(Project, JFrame)}
 	 */
 	public static @NotNull WindowTitleFrameController attachForProject(
 		@NotNull Project project,

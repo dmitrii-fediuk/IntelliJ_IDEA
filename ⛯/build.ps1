@@ -320,7 +320,12 @@ try {
 			# 2026-12-13
 			# "Add custom window title service and frame title-lock enforcement":
 			# https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
-			'df.idea.feature.window_title.WindowTitleCoreTest'
+			'df.idea.feature.window_title.WindowTitleCoreTest',
+			# 2026-12-13
+			# "Add interactive window title triggers and rename popup action":
+			# https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
+			'df.idea.feature.window_title.WindowTitleUiTest',
+			'df.idea.feature.window_title.IdeWindowTitleIntegrationTest'
 		)
 		foreach ($testClass in $featureTests) {
 			& $java '-Dfile.encoding=UTF-8' '-Dstdout.encoding=UTF-8' -cp $runCp $testClass

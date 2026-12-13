@@ -14,6 +14,7 @@ import com.intellij.ide.plugins.PluginsSourceContext;
 import com.intellij.ide.plugins.RepositoryHelper;
 import com.intellij.ide.plugins.newui.PluginNodeModelBuilderFactory;
 import com.intellij.ide.plugins.newui.PluginUiModel;
+import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.application.PathManager;
 import com.intellij.openapi.components.ServiceDescriptor;
 import com.intellij.openapi.components.impl.ProjectWidePathMacroContributor;
@@ -90,6 +91,11 @@ public final class PluginDescriptorVerificationTest {
 	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
 	private static final String WINDOW_TITLE_BUILDER_IMPL = "df.idea.feature.window_title.CustomFrameTitleBuilder";
 	private static final String WINDOW_TITLE_SERVICE_IMPL = "df.idea.feature.window_title.CustomTitleProjectService";
+	// 2026-12-13
+	// "Add interactive window title triggers and rename popup action":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
+	private static final String WINDOW_TITLE_ACTION_IMPL = "df.idea.feature.window_title.SetWindowTitleAction";
+	private static final String WINDOW_TITLE_STARTUP_IMPL = "df.idea.feature.window_title.WindowTitleStartupActivity";
 	private static final Assertions A = new Assertions();
 	/**
 	 * - @used-by build.ps1
@@ -127,12 +133,20 @@ public final class PluginDescriptorVerificationTest {
 		A.assertEquals("sinceBuild", "262", descriptor.getSinceBuild());
 		A.assertEquals("untilBuild is open-ended (null)", null, descriptor.getUntilBuild());
 		boolean hasLangDep = false;
+		// 2026-12-13
+		// "Add interactive window title triggers and rename popup action":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
+		boolean hasOptionalJnaDep = false;
 		for (PluginDependency dep : descriptor.getDependencies()) {
 			if ("com.intellij.modules.lang".equals(dep.getPluginId().getIdString()) && !dep.isOptional()) {
 				hasLangDep = true;
 			}
+			if ("com.intellij.modules.jna".equals(dep.getPluginId().getIdString()) && dep.isOptional()) {
+				hasOptionalJnaDep = true;
+			}
 		}
 		A.assertTrue("declares required dependency com.intellij.modules.lang", hasLangDep);
+		A.assertTrue("declares optional dependency com.intellij.modules.jna", hasOptionalJnaDep);
 		boolean legacyWithoutAlias = PluginCompatibilityUtils.INSTANCE
 			.isLegacyPluginWithoutPlatformAliasDependencies((IdeaPluginDescriptorImpl) descriptor);
 		A.assertTrue("not classified as legacy Java-only plugin", !legacyWithoutAlias);
@@ -179,10 +193,23 @@ public final class PluginDescriptorVerificationTest {
 		// 2026-11-22
 		// "Standardize df.idea feature package names with snake_case word separators":
 		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/4
+		// 2026-12-13
+		// "Add interactive window title triggers and rename popup action":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
 		List<ExtensionDescriptor> psa = extensions.get("com.intellij.postStartupActivity");
-		A.assertTrue("registers com.intellij.postStartupActivity", null != psa && 1 == psa.size());
-		ExtensionDescriptor projectRootsExt = psa.get(0);
-		A.assertEquals("nested_project_root implementation class", NESTED_PROJECT_ROOT_IMPL, projectRootsExt.implementation);
+		A.assertTrue("registers two com.intellij.postStartupActivity entries", null != psa && 2 == psa.size());
+		boolean foundNestedRootActivity = false;
+		boolean foundWindowTitleActivity = false;
+		for (ExtensionDescriptor ext : psa) {
+			if (NESTED_PROJECT_ROOT_IMPL.equals(ext.implementation)) {
+				foundNestedRootActivity = true;
+			}
+			if (WINDOW_TITLE_STARTUP_IMPL.equals(ext.implementation)) {
+				foundWindowTitleActivity = true;
+			}
+		}
+		A.assertTrue("nested_project_root postStartupActivity registered", foundNestedRootActivity);
+		A.assertTrue("window_title postStartupActivity registered", foundWindowTitleActivity);
 		List<ExtensionDescriptor> usp = extensions.get("com.intellij.updateSettingsProvider");
 		A.assertTrue("registers com.intellij.updateSettingsProvider", null != usp && 1 == usp.size());
 		ExtensionDescriptor updateProviderExt = usp.get(0);
@@ -240,8 +267,15 @@ public final class PluginDescriptorVerificationTest {
 			// 2026-11-22
 			// "Remove nested ProjectRootEntity instances covered by module content roots":
 			// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/2
-			Object projectRootsInstance = Class.forName(projectRootsExt.implementation, true, loader).getDeclaredConstructor().newInstance();
+			Object projectRootsInstance = Class.forName(NESTED_PROJECT_ROOT_IMPL, true, loader).getDeclaredConstructor().newInstance();
 			A.assertTrue("loaded class implements ProjectActivity", projectRootsInstance instanceof ProjectActivity);
+			// 2026-12-13
+			// "Add interactive window title triggers and rename popup action":
+			// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
+			Object windowTitleActivityInstance = Class.forName(WINDOW_TITLE_STARTUP_IMPL, true, loader).getDeclaredConstructor().newInstance();
+			A.assertTrue("loaded WindowTitleStartupActivity implements ProjectActivity", windowTitleActivityInstance instanceof ProjectActivity);
+			Object windowTitleActionInstance = Class.forName(WINDOW_TITLE_ACTION_IMPL, true, loader).getDeclaredConstructor().newInstance();
+			A.assertTrue("loaded SetWindowTitleAction extends AnAction", windowTitleActionInstance instanceof AnAction);
 			Object updateProviderInstance = Class.forName(updateProviderExt.implementation, true, loader).getDeclaredConstructor().newInstance();
 			A.assertTrue("loaded class implements UpdateSettingsProvider", updateProviderInstance instanceof UpdateSettingsProvider);
 			// 2026-11-22
