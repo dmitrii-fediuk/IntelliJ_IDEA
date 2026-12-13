@@ -317,6 +317,11 @@ try {
 			'df.idea.feature.project_path_macro.MacroPropertiesParserTest',
 			'df.idea.feature.project_path_macro.MacroPathResolverTest',
 			'df.idea.feature.project_path_macro.IdePathMacroIntegrationTest',
+			# 2026-12-14
+			# "Restore supplementary Unicode characters in Recent Projects names":
+			# https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/11
+			'df.idea.feature.recent_project_name.RecentProjectNameCoreTest',
+			'df.idea.feature.recent_project_name.IdeRecentProjectNameIntegrationTest',
 			# 2026-12-13
 			# "Add custom window title service and frame title-lock enforcement":
 			# https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9

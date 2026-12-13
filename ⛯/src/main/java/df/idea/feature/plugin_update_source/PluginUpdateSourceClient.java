@@ -230,6 +230,7 @@ interface PluginUpdateSourceClient {
 		 * - @used-by {@link PluginUpdateSourceClient.Reflective#getCurrentSourceHost(PluginId)}
 		 * - @used-by {@link PluginUpdateSourceClient.Reflective#matchesCustomRepository(PluginId, String)}
 		 * - @used-by {@link PluginUpdateSourceClient.Reflective#setCustomRepositorySource(PluginId, String)}
+		 * - @used-by {@link df.idea.feature.recent_project_name.UnicodeRecentProjectListActionProvider#lookupCurrentBranch(String, boolean)}
 		 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#bindJna(ClassLoader)}
 		 */

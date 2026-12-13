@@ -22,6 +22,9 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/4
 2026-12-13
 "Add interactive window title triggers and rename popup action":
 https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
+2026-12-14
+"Restore supplementary Unicode characters in Recent Projects names":
+https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/11
 -->
 	<description><![CDATA[
 		Personal IntelliJ IDEA plugin suite by Dmitrii Fediuk.
@@ -45,6 +48,11 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
 				<code>.properties</code> files discovered upward along ancestor <code>.idea</code>
 				directories, supporting relative paths, layered overrides, and cross-variable
 				references without global IDE Path Variables.</li>
+			<li><b>Recent Project Name</b>: restores supplementary Unicode characters
+				(<code>U+10000..U+10FFFF</code>) stripped from <code>recentProjects.xml</code> by
+				<code>JDOMUtil.removeControlChars</code> by reading each local project's UTF-8
+				<code>.idea/.name</code> file through an open
+				<code>RecentProjectListActionProvider</code> override.</li>
 			<li><b>Window Title</b>: lets you assign or reset a custom per-window title in compact UI
 				via header right-click, the Windows system menu (<code>Shift+Right-Click</code> or
 				<code>Alt+Space</code>), or <code>Set Window Title...</code> while suppressing active file
@@ -65,6 +73,15 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
 https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/4
 -->
 	<extensions defaultExtensionNs="com.intellij">
+<!--
+2026-12-14
+"Restore supplementary Unicode characters in Recent Projects names":
+https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/11
+-->
+		<applicationService
+			overrides="true"
+			serviceImplementation="df.idea.feature.recent_project_name.UnicodeRecentProjectListActionProvider"
+			serviceInterface="com.intellij.ide.RecentProjectListActionProvider"/>
 <!--
 2026-12-13
 "Add custom window title service and frame title-lock enforcement":

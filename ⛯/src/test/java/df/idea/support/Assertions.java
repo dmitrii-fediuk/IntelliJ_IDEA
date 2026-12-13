@@ -66,6 +66,12 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesParserTest#testUtf8AndNonBmpParsing()}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesParserTest#testUtf8BomAndCommentsAndWhitespace()}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesParserTest#testWindowsBackslashesNotCorrupted()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.IdeRecentProjectNameIntegrationTest#verifyCreateOpenActionOverrideMatchesPlatformSignature()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.IdeRecentProjectNameIntegrationTest#verifyEndToEndRecoveryFromPlatformJdomUtilDamage()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testProviderRestoresStrippedNamesAndDisambiguatesDuplicates()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReaderNegativeCacheAndBounds()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReaderUnicodeNormalizationAndCache()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReopenActionPreservesUnicodeAndExplicitDisplayName()}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyHeaderComponentNameMatchesPlatformClass()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testAttachForProjectHandlesDisposedAndFallback()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testFrameTitleBuilderDecorator()}
@@ -110,6 +116,10 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.project_path_macro.IdePathMacroIntegrationTest#testNestedImlAndProjectXmlRoundTrip()}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolverTest#testCacheHitInvalidationAndEviction()}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolverTest#testCycleAndUndefinedReferenceHandling()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.IdeRecentProjectNameIntegrationTest#verifyCreateOpenActionOverrideMatchesPlatformSignature()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.IdeRecentProjectNameIntegrationTest#verifyNoHardInternalReferencesInProductionBytecode()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testProviderRestoresStrippedNamesAndDisambiguatesDuplicates()}
+	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReaderUnicodeNormalizationAndCache()}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyNoHardInternalOrJnaReferencesInProductionBytecode()}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testServiceNormalizationAndReset()}
@@ -142,6 +152,8 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPathResolverTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesLocatorTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesParserTest#main(String[])}
+	 * - @used-by {@link df.idea.feature.recent_project_name.IdeRecentProjectNameIntegrationTest#main(String[])}
+	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#main(String[])}

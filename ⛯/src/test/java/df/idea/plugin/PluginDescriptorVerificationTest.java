@@ -1,6 +1,10 @@
 // 2026-11-22 Dmitrii Fediuk https://github.com/dmitrii-fediuk
 package df.idea.plugin;
 import com.intellij.ide.AppLifecycleListener;
+// 2026-12-14
+// "Restore supplementary Unicode characters in Recent Projects names":
+// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/11
+import com.intellij.ide.RecentProjectListActionProvider;
 import com.intellij.ide.actions.VirtualFileQualifiedNameProvider;
 import com.intellij.ide.plugins.DiscoveredPluginsList;
 import com.intellij.ide.plugins.IdeaPluginDescriptorImpl;
@@ -86,6 +90,10 @@ public final class PluginDescriptorVerificationTest {
 	private static final String PLUGIN_UPDATE_SOURCE_REGISTRAR_IMPL = "df.idea.feature.plugin_update_source.LocalUpdateSourceRegistrar";
 	private static final String PROJECT_PATH_MACRO_IMPL = "df.idea.feature.project_path_macro.ProjectPropertiesPathMacroContributor";
 	private static final String PROJECT_PATH_MACRO_CACHE_INVALIDATOR_IMPL = "df.idea.feature.project_path_macro.ProjectPathMacroCacheInvalidator";
+	// 2026-12-14
+	// "Restore supplementary Unicode characters in Recent Projects names":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/11
+	private static final String RECENT_PROJECT_NAME_PROVIDER_IMPL = "df.idea.feature.recent_project_name.UnicodeRecentProjectListActionProvider";
 	// 2026-12-13
 	// "Add custom window title service and frame title-lock enforcement":
 	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
@@ -239,14 +247,24 @@ public final class PluginDescriptorVerificationTest {
 		// "Add custom window title service and frame title-lock enforcement":
 		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
 		boolean foundTitleBuilderOverride = false;
+		// 2026-12-14
+		// "Restore supplementary Unicode characters in Recent Projects names":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/11
+		boolean foundRecentProjectProviderOverride = false;
 		for (ServiceDescriptor sd : descriptor.getAppContainerDescriptor().services) {
 			if (FrameTitleBuilder.class.getName().equals(sd.serviceInterface)
 				&& WINDOW_TITLE_BUILDER_IMPL.equals(sd.serviceImplementation)
 				&& sd.overrides) {
 				foundTitleBuilderOverride = true;
 			}
+			if (RecentProjectListActionProvider.class.getName().equals(sd.serviceInterface)
+				&& RECENT_PROJECT_NAME_PROVIDER_IMPL.equals(sd.serviceImplementation)
+				&& sd.overrides) {
+				foundRecentProjectProviderOverride = true;
+			}
 		}
 		A.assertTrue("registers CustomFrameTitleBuilder overriding FrameTitleBuilder", foundTitleBuilderOverride);
+		A.assertTrue("registers UnicodeRecentProjectListActionProvider overriding RecentProjectListActionProvider", foundRecentProjectProviderOverride);
 		boolean foundTitleService = false;
 		for (ServiceDescriptor sd : descriptor.getProjectContainerDescriptor().services) {
 			if (WINDOW_TITLE_SERVICE_IMPL.equals(sd.serviceImplementation)) {
@@ -292,6 +310,11 @@ public final class PluginDescriptorVerificationTest {
 			A.assertTrue("loaded class extends FrameTitleBuilder", titleBuilderInstance instanceof FrameTitleBuilder);
 			Object titleServiceInstance = Class.forName(WINDOW_TITLE_SERVICE_IMPL, true, loader).getDeclaredConstructor().newInstance();
 			A.assertTrue("loaded class instantiates CustomTitleProjectService", null != titleServiceInstance);
+			// 2026-12-14
+			// "Restore supplementary Unicode characters in Recent Projects names":
+			// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/11
+			Object recentProviderInstance = Class.forName(RECENT_PROJECT_NAME_PROVIDER_IMPL, true, loader).getDeclaredConstructor().newInstance();
+			A.assertTrue("loaded class extends RecentProjectListActionProvider", recentProviderInstance instanceof RecentProjectListActionProvider);
 		}
 	}
 	/**

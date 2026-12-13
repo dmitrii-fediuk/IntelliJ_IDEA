@@ -26,6 +26,15 @@
 				<code>.properties</code> files discovered upward along ancestor <code>.idea</code>
 				directories, supporting relative paths, layered overrides, and cross-variable
 				references without global IDE Path Variables.</li>
+			<li><b>Recent Project Name</b>: restores supplementary Unicode characters
+				(<code>U+10000..U+10FFFF</code>) stripped from <code>recentProjects.xml</code> by
+				<code>JDOMUtil.removeControlChars</code> by reading each local project's UTF-8
+				<code>.idea/.name</code> file through an open
+				<code>RecentProjectListActionProvider</code> override.</li>
+			<li><b>Window Title</b>: lets you assign or reset a custom per-window title in compact UI
+				via header right-click, the Windows system menu (<code>Shift+Right-Click</code> or
+				<code>Alt+Space</code>), or <code>Set Window Title...</code> while suppressing active file
+				names and the <code>- Administrator</code> suffix across tab switches.</li>
 		</ul>]]></description>
 	</plugin>
 </plugins>
