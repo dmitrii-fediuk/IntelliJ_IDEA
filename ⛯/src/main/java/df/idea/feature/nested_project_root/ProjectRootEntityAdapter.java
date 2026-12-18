@@ -111,6 +111,10 @@ interface ProjectRootEntityAdapter {
 		 * - @used-by {@link ProjectRootEntityAdapter.Reflective#getRootUrl(WorkspaceEntity)}
 		 * - @used-by {@link df.idea.feature.plugin_update_source.IdeUpdateSourceIntegrationTest#verifyPlatformUpdateSourceContract(String)}
 		 * - @used-by {@link df.idea.feature.plugin_update_source.PluginUpdateSourceClient.Reflective#invoke(Method, Object, Object...)}
+		 * - @used-by {@link df.idea.feature.scope_view_refresh.IdeScopeViewRefreshIntegrationTest#allocateInstance(Class)}
+		 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewModelAdapter.ReflectiveBinding#invalidateAll(Object)}
+		 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewModelAdapter.ReflectiveBinding#invokeOnModelThread(Object, Runnable)}
+		 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewModelAdapter.ReflectiveBinding#updatePaneFromRoot(Object)}
 		 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#allowWindowMessage(long, int)}
 		 * - @used-by {@link df.idea.feature.window_title.Win32SystemMenuBridge.ReflectiveJnaApi#appendMenuItem(long, int, String)}

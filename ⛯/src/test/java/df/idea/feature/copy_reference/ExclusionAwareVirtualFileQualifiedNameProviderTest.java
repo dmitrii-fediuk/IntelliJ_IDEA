@@ -710,6 +710,7 @@ public final class ExclusionAwareVirtualFileQualifiedNameProviderTest {
 		 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReaderNegativeCacheAndBounds()}
 		 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReaderUnicodeNormalizationAndCache()}
 		 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#writeDotIdeaName(Path, String)}
+		 * - @used-by {@link df.idea.feature.scope_view_refresh.IdeScopeViewRefreshIntegrationTest#verifyNoHardInternalReferencesInProductionBytecode()}
 		 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
 		 * - @used-by {@link df.idea.plugin.PluginDescriptorVerificationTest#verifyViaIdeaProperties()}
 		 */

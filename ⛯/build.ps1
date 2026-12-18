@@ -322,6 +322,11 @@ try {
 			# https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/11
 			'df.idea.feature.recent_project_name.RecentProjectNameCoreTest',
 			'df.idea.feature.recent_project_name.IdeRecentProjectNameIntegrationTest',
+			# 2026-12-18
+			# "Synchronize ScopeViewTreeModel single-root invalidation with ProjectFileTreeModel":
+			# https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/14
+			'df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest',
+			'df.idea.feature.scope_view_refresh.IdeScopeViewRefreshIntegrationTest',
 			# 2026-12-13
 			# "Add custom window title service and frame title-lock enforcement":
 			# https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9

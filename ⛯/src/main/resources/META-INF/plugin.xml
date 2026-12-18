@@ -106,6 +106,13 @@ https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/2
 		<postStartupActivity
 			implementation="df.idea.feature.nested_project_root.NestedProjectRootCleanupActivity"/>
 <!--
+2026-12-18
+"Synchronize ScopeViewTreeModel single-root invalidation with ProjectFileTreeModel":
+https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/14
+-->
+		<postStartupActivity
+			implementation="df.idea.feature.scope_view_refresh.ScopeViewRefreshActivity"/>
+<!--
 2026-12-13
 "Add interactive window title triggers and rename popup action":
 https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10

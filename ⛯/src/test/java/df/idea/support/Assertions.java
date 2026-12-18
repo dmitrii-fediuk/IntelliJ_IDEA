@@ -72,6 +72,11 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReaderNegativeCacheAndBounds()}
 	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReaderUnicodeNormalizationAndCache()}
 	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReopenActionPreservesUnicodeAndExplicitDisplayName()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.IdeScopeViewRefreshIntegrationTest#verifyRealIdeaBindingsResolveAndRoundTrip()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest#testAttachIsIdempotentAndSkipsNullOrUnsupportedPane()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest#testClearsSingleRootChildrenValidOnGroupStructureChanged()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest#testHealsWedgedSubtreeWhereChildrenValidOverInvalidFileNode()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest#testLeavesNonSingleRootGroupAndPlainFileNodesUntouched()}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyHeaderComponentNameMatchesPlatformClass()}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testAttachForProjectHandlesDisposedAndFallback()}
@@ -125,6 +130,12 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.recent_project_name.IdeRecentProjectNameIntegrationTest#verifyNoHardInternalReferencesInProductionBytecode()}
 	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testProviderRestoresStrippedNamesAndDisambiguatesDuplicates()}
 	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#testReaderUnicodeNormalizationAndCache()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.IdeScopeViewRefreshIntegrationTest#verifyNoHardInternalReferencesInProductionBytecode()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.IdeScopeViewRefreshIntegrationTest#verifyRealIdeaBindingsResolveAndRoundTrip()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest#testAttachIsIdempotentAndSkipsNullOrUnsupportedPane()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest#testClearsSingleRootChildrenValidOnGroupStructureChanged()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest#testHealsWedgedSubtreeWhereChildrenValidOverInvalidFileNode()}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest#testLeavesNonSingleRootGroupAndPlainFileNodesUntouched()}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyNoHardInternalOrJnaReferencesInProductionBytecode()}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#verifyRealWin32SystemMenuRoundTrip()}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#testServiceNormalizationAndReset()}
@@ -160,6 +171,8 @@ public final class Assertions {
 	 * - @used-by {@link df.idea.feature.project_path_macro.MacroPropertiesParserTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.recent_project_name.IdeRecentProjectNameIntegrationTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.recent_project_name.RecentProjectNameCoreTest#main(String[])}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.IdeScopeViewRefreshIntegrationTest#main(String[])}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshSynchronizerTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.window_title.IdeWindowTitleIntegrationTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleCoreTest#main(String[])}
 	 * - @used-by {@link df.idea.feature.window_title.WindowTitleUiTest#main(String[])}

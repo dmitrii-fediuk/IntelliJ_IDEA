@@ -94,6 +94,10 @@ public final class PluginDescriptorVerificationTest {
 	// "Restore supplementary Unicode characters in Recent Projects names":
 	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/11
 	private static final String RECENT_PROJECT_NAME_PROVIDER_IMPL = "df.idea.feature.recent_project_name.UnicodeRecentProjectListActionProvider";
+	// 2026-12-18
+	// "Synchronize ScopeViewTreeModel single-root invalidation with ProjectFileTreeModel":
+	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/14
+	private static final String SCOPE_VIEW_REFRESH_IMPL = "df.idea.feature.scope_view_refresh.ScopeViewRefreshActivity";
 	// 2026-12-13
 	// "Add custom window title service and frame title-lock enforcement":
 	// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/9
@@ -204,19 +208,27 @@ public final class PluginDescriptorVerificationTest {
 		// 2026-12-13
 		// "Add interactive window title triggers and rename popup action":
 		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10
+		// 2026-12-18
+		// "Synchronize ScopeViewTreeModel single-root invalidation with ProjectFileTreeModel":
+		// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/14
 		List<ExtensionDescriptor> psa = extensions.get("com.intellij.postStartupActivity");
-		A.assertTrue("registers two com.intellij.postStartupActivity entries", null != psa && 2 == psa.size());
+		A.assertTrue("registers three com.intellij.postStartupActivity entries", null != psa && 3 == psa.size());
 		boolean foundNestedRootActivity = false;
+		boolean foundScopeViewRefreshActivity = false;
 		boolean foundWindowTitleActivity = false;
 		for (ExtensionDescriptor ext : psa) {
 			if (NESTED_PROJECT_ROOT_IMPL.equals(ext.implementation)) {
 				foundNestedRootActivity = true;
+			}
+			if (SCOPE_VIEW_REFRESH_IMPL.equals(ext.implementation)) {
+				foundScopeViewRefreshActivity = true;
 			}
 			if (WINDOW_TITLE_STARTUP_IMPL.equals(ext.implementation)) {
 				foundWindowTitleActivity = true;
 			}
 		}
 		A.assertTrue("nested_project_root postStartupActivity registered", foundNestedRootActivity);
+		A.assertTrue("scope_view_refresh postStartupActivity registered", foundScopeViewRefreshActivity);
 		A.assertTrue("window_title postStartupActivity registered", foundWindowTitleActivity);
 		List<ExtensionDescriptor> usp = extensions.get("com.intellij.updateSettingsProvider");
 		A.assertTrue("registers com.intellij.updateSettingsProvider", null != usp && 1 == usp.size());
@@ -287,6 +299,11 @@ public final class PluginDescriptorVerificationTest {
 			// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/2
 			Object projectRootsInstance = Class.forName(NESTED_PROJECT_ROOT_IMPL, true, loader).getDeclaredConstructor().newInstance();
 			A.assertTrue("loaded class implements ProjectActivity", projectRootsInstance instanceof ProjectActivity);
+			// 2026-12-18
+			// "Synchronize ScopeViewTreeModel single-root invalidation with ProjectFileTreeModel":
+			// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/14
+			Object scopeViewRefreshInstance = Class.forName(SCOPE_VIEW_REFRESH_IMPL, true, loader).getDeclaredConstructor().newInstance();
+			A.assertTrue("loaded ScopeViewRefreshActivity implements ProjectActivity", scopeViewRefreshInstance instanceof ProjectActivity);
 			// 2026-12-13
 			// "Add interactive window title triggers and rename popup action":
 			// https://github.com/dmitrii-fediuk/IntelliJ_IDEA/issues/10

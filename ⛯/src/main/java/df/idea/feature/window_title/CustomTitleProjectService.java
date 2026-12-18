@@ -23,6 +23,7 @@ public final class CustomTitleProjectService implements Disposable {
 	 * - @used-by {@link WindowTitleStartupActivity#ensureAttached(Project, JFrame)}
 	 * - @used-by {@link df.idea.feature.copy_reference.ExclusionAwareVirtualFileQualifiedNameProvider#getQualifiedName(Project, VirtualFile)}
 	 * - @used-by {@link df.idea.feature.nested_project_root.NestedProjectRootCleanupActivity#execute(Project, Continuation)}
+	 * - @used-by {@link df.idea.feature.scope_view_refresh.ScopeViewRefreshActivity#attachOpenScopePanes(Project, ScopeViewModelAdapter, ScopeViewRefreshService)}
 	 */
 	public static @Nullable CustomTitleProjectService getInstance(@Nullable Project project) {
 		CustomTitleProjectService r = null;
@@ -54,14 +55,6 @@ public final class CustomTitleProjectService implements Disposable {
 	}
 	/**
 	 * - @used-by {@link Disposable#dispose()}
-	 * - @used-by {@link WindowTitleCoreTest#testAttachForProjectHandlesDisposedAndFallback()}
-	 * - @used-by {@link WindowTitleCoreTest#testFrameTitleControllerEnforcesAndRestores()}
-	 * - @used-by {@link WindowTitleUiTest#testActivePopupReplacementAndCleanup()}
-	 * - @used-by {@link WindowTitleUiTest#testAwtFrameAdapterMatchesHeaderTitleWithoutContainerListeners()}
-	 * - @used-by {@link WindowTitleUiTest#testPostFocusDeactivationGuardCancelsHeavyweightPopupOnExternalFocusLoss()}
-	 * - @used-by {@link WindowTitleUiTest#testWin32BridgeRacePreseededPrevProcAndFailedRestoreRetention()}
-	 * - @used-by {@link WindowTitleUiTest#testWin32CaptionRightClickUipiAndForegroundActivation()}
-	 * - @used-by {@link WindowTitleUiTest#testWin32SystemMenuBridgeLifecycleAndCommandFiltering()}
 	 * @see Disposable#dispose()
 	 */
 	@Override
